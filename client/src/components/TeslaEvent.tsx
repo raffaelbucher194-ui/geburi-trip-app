@@ -8,31 +8,32 @@ import { Car, ChevronRight, Gift, Lock, RotateCcw } from 'lucide-react';
 import { getCarName, markTeslaRevealed, setCarName } from '@/data/tesla';
 import carSvg from '@/assets/reveal.svg?raw';
 
+// Every answer ends in a point for Anja: the check collects reasons why the car is hers
 const QUESTIONS: { q: string; options: [string, string][] }[] = [
-  { q: 'Wofür brauchen wir das Auto am meisten?', options: [
-    ['Einkaufen', 'Notiert. Glaubt zwar niemand, aber notiert.'],
-    ['Arbeitsweg', 'Sehr vernünftig. Fast schon verdächtig.'],
-    ['Wettkämpfe, die wir «Ferien» nennen', 'Endlich ist jemand ehrlich.'],
+  { q: 'Wer braucht immer ein Auto für den Arbeitsweg?', options: [
+    ['Ich, Anja', 'Stimmt. Ein Punkt für dich.'],
+    ['Du', 'Netter Versuch. Das bist du. Ein Punkt für dich.'],
+    ['Beide gleich', 'Das Fahrtenbuch sieht das anders. Ein Punkt für dich.'],
   ] },
-  { q: 'Wie oft haben wir in den letzten drei Jahren deinen Geburtstag in Modena verbracht?', options: [
-    ['Einmal', 'Knapp daneben. Es waren drei von drei.'],
-    ['Zweimal', 'Fast. Es waren drei von drei.'],
-    ['Jedes einzelne Mal', 'Richtig. Andere bekommen Kuchen, du bekommst Burpees.'],
+  { q: 'Wie feiern wir deinen Geburtstag?', options: [
+    ['Gemütlich mit Kuchen', 'Schön wärs. Seit drei Jahren gibt es Burpees in Modena. Ein Punkt für dich.'],
+    ['Mit einem ruhigen Abendessen', 'Ruhig? Seit drei Jahren feiern wir am Wettkampf in Modena. Ein Punkt für dich.'],
+    ['Mit einem Wettkampf in Modena', 'Richtig. Wer so feiert, hat sich etwas verdient. Ein Punkt für dich.'],
   ] },
-  { q: 'Roadtrip nach Wien, Austrian Throwdown. Was muss zwingend in den Kofferraum?', options: [
-    ['Schuhe, Grips, Gurt', 'Profi. Kofferraumvolumen: ausreichend.'],
-    ['Snacks', 'Korrekte Priorität. Kofferraumvolumen: knapp.'],
-    ['Alles, plus Foamroller', 'Wie immer also. Kofferraumvolumen: wir werden sehen.'],
+  { q: 'Unser erster Wettkampf, der Austrian Throwdown. Wer hat am meisten gelitten?', options: [
+    ['Ich, Anja', 'Lieb von dir, aber falsch. Das war ich, und zwar mit Abstand. Ein Punkt für dich.'],
+    ['Du', 'Leider richtig. Fürs Leiden gibt es keinen Punkt. Der geht an dich.'],
+    ['Beide gleich', 'Nein. Du hast gekämpft, ich habe gelitten. Ein Punkt für dich.'],
   ] },
-  { q: 'Madrid, Fall Series. Wer hat am meisten gelitten?', options: [
-    ['Ich, Anja', 'Und trotzdem willst du jedes Mal wieder hin.'],
-    ['Du', 'Danke. Endlich sieht es jemand.'],
-    ['Michi', 'Er kann sich hier nicht wehren. Zählt also.'],
+  { q: 'Fall Series in Mailand. Mit wessen Auto sind wir jedes Mal gefahren?', options: [
+    ['Mit meinem', 'Eben nicht. Es war immer das von deinem Vater. Das muss sich ändern. Ein Punkt für dich.'],
+    ['Mit deinem', 'Auch nicht. Es war immer das von deinem Vater. Ein Punkt für dich.'],
+    ['Mit dem von meinem Vater', 'Jedes Mal. Danke an ihn! Aber das muss sich ändern. Ein Punkt für dich.'],
   ] },
   { q: 'Wer bestimmt unterwegs die Musik?', options: [
-    ['Ich, Anja', 'So steht es ab jetzt im Protokoll.'],
-    ['Du', 'Mutig. Das Protokoll wird dich daran erinnern.'],
-    ['Wer das letzte Workout gewonnen hat', 'Das gibt Diskussionen bis Modena.'],
+    ['Ich, Anja', 'Definitiv. Und fast jeder Song erinnert uns an einen Trip. Ein Punkt für dich.'],
+    ['Du', 'Daran kann sich niemand erinnern. Ein Punkt für dich.'],
+    ['Unsere gemeinsamen Songs', 'Stimmt, zu jedem Trip gehört einer. Auf Play drückst trotzdem du. Ein Punkt für dich.'],
   ] },
   { q: 'Letzte Frage, rein fürs Formular: Wer wird als Halter eingetragen?', options: [
     ['Du', 'Hmm. Das System meldet einen Widerspruch.'],
@@ -79,7 +80,8 @@ export function TeslaReveal({ onClose }: { onClose: () => void }) {
       <div className="max-w-xl mx-auto px-5 py-10 space-y-4 text-lg">
         <h2 className="font-display text-4xl leading-none">Wir kaufen ihn. Und er gehört dir.</h2>
         <p>Der Tesla Model 3 ist mein Weihnachtsgeschenk an dich. Im Juli 2027 bekommst du den Schlüssel.</p>
-        <p>Dreimal Modena an deinem Geburtstag, Wien, zweimal Madrid: Unsere besten Ferien haben immer mit einer Sporttasche angefangen. Die nächsten fangen mit deinem Auto an.</p>
+        <p>Verdient hast du ihn dir längst. Du brauchst ihn für den Arbeitsweg. Du feierst deinen Geburtstag an einem Wettkampf in Modena. Und beim Austrian Throwdown hast du mich trotz allem wieder mit nach Hause genommen.</p>
+        <p>Nach Mailand mussten wir immer das Auto von deinem Vater nehmen. Ab nächstem Sommer fahren wir mit deinem. Die Musik bestimmst sowieso du, und zu jedem neuen Trip kommt ein neuer Song dazu.</p>
         <p>Frohe Weihnachten, Anja. Ich liebe dich.</p>
         <p className="text-muted-foreground">Bis zur Übergabe gibt es Zwischenstopps. Du kennst das Spiel: Du siehst immer nur den nächsten.</p>
         <button className={primary} onClick={onClose}>Zum nächsten Halt</button>
@@ -107,7 +109,11 @@ function Check({ onFinish }: { onFinish: () => void }) {
         {finished ? (
           <>
             <h2 className="font-display text-5xl leading-none">Auswertung abgeschlossen</h2>
-            <p className="text-lg text-foreground/80">Alle Antworten sind geprüft. Der Entscheid ist eindeutig.</p>
+            <p className="text-lg text-foreground/80">Der Entscheid ist eindeutig.</p>
+            <dl className="grid grid-cols-2 text-center">
+              <div><dd className="font-display text-8xl leading-none text-[#FF3B30]">5</dd><dt className="text-lg mt-2">Anja</dt></div>
+              <div><dd className="font-display text-8xl leading-none text-muted-foreground">0</dd><dt className="text-lg mt-2">Ich</dt></div>
+            </dl>
             <button className={`${primary} mt-auto`} onClick={onFinish}>Entscheid anzeigen</button>
           </>
         ) : (
