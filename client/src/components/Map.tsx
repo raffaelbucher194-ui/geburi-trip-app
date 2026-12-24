@@ -12,11 +12,7 @@ export function MapView({ onMapReady, children }: MapViewProps) {
       center={[46.8, 8.2]}
       zoom={7}
       style={{ height: "100%", width: "100%" }}
-      whenReady={(e) => {
-        const map = e.target;
-        console.debug('MapView ready:', map);
-        onMapReady?.(map);
-      }}
+      ref={(map) => { if (map) onMapReady?.(map); }}
     >
       <TileLayer
         attribution='&copy; OpenStreetMap contributors'

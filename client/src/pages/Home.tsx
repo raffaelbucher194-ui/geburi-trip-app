@@ -12,8 +12,10 @@ import CurrentEvent from '@/components/CurrentEvent';
 import PastEvents from '@/components/PastEvents';
 import NextUp from '@/components/NextUp';
 import TripMap from '@/components/TripMap';
+import TeslaEvent, { CarName, TeslaReveal } from '@/components/TeslaEvent';
+import { isTeslaRevealed, isTeslaUnlocked } from '@/data/tesla';
 import { Dumbbell, Map, History, Sparkles } from 'lucide-react';
-import { BIRTHDAY_DATE, getPastEvents } from '@/data/tripData';
+import { getPastEvents } from '@/data/tripData';
 import { getEventProgress, getCurrentEvent } from '@/data/tripEngine';
 
 
@@ -21,24 +23,27 @@ type ViewMode = 'current' | 'map' | 'history';
 
 export default function Home() {
   const [viewMode, setViewMode] = useState<ViewMode>('current');
-  const [isBirthday, setIsBirthday] = useState(false);
   const [hasPastEvents, setHasPastEvents] = useState(false);
+  const [, setTick] = useState(0); // Re-render so events switch on time
+  const [replay, setReplay] = useState(false);
+  const revealed = isTeslaRevealed();
+  const showTesla = isTeslaUnlocked() && !revealed;
   const event = getCurrentEvent();
   let showCurrent = false;
 
   if (event) {
     const progress = getEventProgress(event);
-    showCurrent = progress > 0 && progress < 1;
+    showCurrent = progress < 1;
   }
   
   useEffect(() => {
     const checkState = () => {
-      setIsBirthday(new Date() >= BIRTHDAY_DATE);
+      setTick(t => t + 1);
       setHasPastEvents(getPastEvents().length > 0);
     };
     
     checkState();
-    const interval = setInterval(checkState, 60000);
+    const interval = setInterval(checkState, 5000);
     return () => clearInterval(interval);
   }, []);
   
@@ -148,7 +153,11 @@ export default function Home() {
               animate={{ opacity: 1, y: 0 }}
               key="current"
             >
-              {showCurrent ? <CurrentEvent /> : <NextUp />}
+              {showTesla ? (
+                <TeslaEvent onDone={() => setTick(t => t + 1)} />
+              ) : showCurrent ? <CurrentEvent /> : <NextUp />}
+              {revealed && <CarName onReplay={() => setReplay(true)} />}
+              {replay && <TeslaReveal onClose={() => setReplay(false)} />}
               
               {/* Hint text */}
               <motion.p

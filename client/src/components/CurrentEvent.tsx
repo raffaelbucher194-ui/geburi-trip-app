@@ -25,7 +25,7 @@ import {
   CheckCircle2
 } from 'lucide-react';
 import {getCurrentEvent} from '@/data/tripEngine';
-import {getDisplayEvent, isEventRevealed} from '@/data/tripData';
+import {getDisplayEvent, getNow, getRouteUrl, isEventRevealed, type TripEvent} from '@/data/tripData';
 import confetti from 'canvas-confetti';
 
 
@@ -60,12 +60,12 @@ interface TimeUntil {
 }
 
 function calculateTimeUntil(date: Date): TimeUntil {
-  const now = new Date();
+  const now = getNow();
   const diff = date.getTime() - now.getTime();
   
-  // Consider "now" if within 5 minutes before or 2 hours after start
-  const isNow = diff <= 5 * 60 * 1000 && diff > -2 * 60 * 60 * 1000;
-  const isPast = diff <= -2 * 60 * 60 * 1000;
+  // This card only shows running events, so a started event is always "now"
+  const isNow = diff <= 5 * 60 * 1000;
+  const isPast = false;
   
   if (diff <= 0) {
     return { days: 0, hours: 0, minutes: 0, seconds: 0, isPast, isNow };
@@ -269,7 +269,7 @@ export default function CurrentEvent() {
               <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground mb-4">
                 <div className="flex items-center gap-1.5">
                   <Clock className="w-4 h-4" />
-                  <span>{formattedDate}, {formattedTime}</span>
+                  <span>{displayEvent.dateLabel ?? `${formattedDate}, ${formattedTime}`}</span>
                 </div>
                 
                 {displayEvent.location && (
@@ -294,6 +294,11 @@ export default function CurrentEvent() {
                 </span>
               </motion.div>
               
+              {isRevealed && getRouteUrl(currentEvent) && (
+                <a href={getRouteUrl(currentEvent)!} target="_blank" rel="noopener noreferrer" className="mt-4 flex w-fit items-center gap-2 border border-border px-4 py-3 rounded-sm text-sm">
+                  <MapPin className="w-4 h-4" /> Route öffnen
+                </a>
+              )}
               {/* Details section */}
               {displayEvent.details && (
                 <div className="mt-6 pt-6 border-t border-border/50 space-y-2">

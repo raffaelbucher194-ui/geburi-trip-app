@@ -17,6 +17,7 @@ export function getEventDuration(event: TripEvent): number {
 }
 
 export function getEventEnd(event: TripEvent): Date {
+  if (event.endDate) return event.endDate;
   return new Date(event.date.getTime() + getEventDuration(event) * 60 * 1000);
 }
 

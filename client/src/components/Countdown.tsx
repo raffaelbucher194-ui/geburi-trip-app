@@ -8,6 +8,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   BIRTHDAY_DATE,
   BIRTHDAY_DATE_27,
+  HANDOVER_DATE,
   COMPETITION_START_DATE,
   COMPETITION_WOD1_DATE,
   COMPETITION_WOD2_DATE,
@@ -34,7 +35,8 @@ const EVENTS: CountdownEvent[] = [
   { id: 'wod3', name: 'WOD 3', description: 'Countdown zum dritten Workout', targetDate: COMPETITION_WOD3_DATE, nextEvent: 'wod4', color: '#8B5CF6', emoji: '⚡' },
   { id: 'wod4', name: 'WOD 4', description: 'Countdown zum vierten Workout', targetDate: COMPETITION_WOD4_DATE, nextEvent: 'final', color: '#EC4899', emoji: '🏋️' },
   { id: 'final', name: 'Finale', description: 'Countdown zum großen Finale', targetDate: COMPETITION_FINAL_DATE, nextEvent: 'next_birthday', color: '#EF4444', emoji: '🏆' },
-  { id: 'next_birthday', name: '29. Geburtstag', description: 'Countdown zum nächsten Geburtstag', targetDate: BIRTHDAY_DATE_27, nextEvent: undefined, color: '#FF3B30', emoji: '🎉' }
+  { id: 'next_birthday', name: '29. Geburtstag', description: 'Countdown zum nächsten Geburtstag', targetDate: BIRTHDAY_DATE_27, nextEvent: 'handover', color: '#FF3B30', emoji: '🎉' },
+  { id: 'handover', name: 'Schlüsselübergabe', description: 'Countdown zum Tesla-Monat', targetDate: HANDOVER_DATE, nextEvent: undefined, color: '#FF3B30', emoji: '🔑' }
 ];
 
 interface TimeLeft {
@@ -77,9 +79,9 @@ function CountdownDigit({ value, label, showColon, color }: CountdownDigitProps)
           </span>
           <div className="absolute inset-0 blur-xl -z-10 rounded-lg" style={{ backgroundColor: `${color}20` }} />
         </motion.div>
-        <span className="text-xs sm:text-sm uppercase tracking-[0.3em] text-muted-foreground mt-2 font-medium">{label}</span>
+        <span className="text-[11px] sm:text-sm uppercase tracking-wide sm:tracking-[0.3em] text-muted-foreground mt-2 font-medium">{label}</span>
       </div>
-      {showColon && <span className="text-4xl sm:text-5xl md:text-7xl text-muted-foreground/50 mx-1 sm:mx-3 self-start">:</span>}
+      {showColon && <span className="text-4xl sm:text-5xl md:text-7xl text-muted-foreground/50 mx-2 sm:mx-3 self-start">:</span>}
     </div>
   );
 }
@@ -130,7 +132,8 @@ function getEventMessages(eventId: string) {
     wod3: { title: "WOD 3 STARTET!", message: "Durchhalten! Du schaffst das! ⚡" },
     wod4: { title: "WOD 4 STARTET!", message: "Fast geschafft! Letzter Push vor dem Finale! 🏋️" },
     final: { title: "FINALE STARTET!", message: "Das große Finale! Alles geben, nichts bereuen! 🏆" },
-    next_birthday: { title: "COUNTDOWN FÜR NÄCHSTES JAHR!", message: "Bis zum nächsten Abenteuer! Das war erst der Anfang... 🎉" }
+    next_birthday: { title: "ALLES GUTE ZUM GEBURTSTAG!", message: "Herzlichen Glückwunsch zum 29. Geburtstag, Anja!" },
+    handover: { title: "TESLA-MONAT!", message: "Der Schlüssel ist nicht mehr weit." }
   };
   return msgs[eventId] || { title: "EVENT STARTET!", message: "Zeit für Action!" };
 }
@@ -144,7 +147,11 @@ export default function Countdown() {
   useEffect(() => {
     setIsClient(true);
     const now = new Date();
-    const next = EVENTS.find(e => e.targetDate > now) || EVENTS[EVENTS.length - 1];
+    // On her birthday the greeting stays up all day
+    const isBirthdayToday = now.toDateString() === BIRTHDAY_DATE_27.toDateString();
+    const next = isBirthdayToday
+      ? EVENTS.find(e => e.id === 'next_birthday')!
+      : EVENTS.find(e => e.targetDate > now) || EVENTS[EVENTS.length - 1];
     setActiveEvent(next);
     setTimeLeft(calculateTimeLeft(next.targetDate));
   }, []);
@@ -197,7 +204,7 @@ export default function Countdown() {
           </div>
 
           {/* Countdown Digits */}
-          <div className="flex items-start justify-center flex-wrap gap-2 sm:gap-0 mb-8">
+          <div className="flex items-start justify-center mb-8">
             {showDays && <CountdownDigit value={timeLeft.days} label="Tage" showColon color={activeEvent.color} />}
             <CountdownDigit value={timeLeft.hours} label="Stunden" showColon={showDays || timeLeft.minutes > 0} color={activeEvent.color} />
             <CountdownDigit value={timeLeft.minutes} label="Minuten" showColon={timeLeft.seconds > 0} color={activeEvent.color} />

@@ -7,6 +7,8 @@
  */
 
 
+import { isTeslaRevealed } from './tesla';
+
 // 🧪 DEBUG MODE (set to null for real time)
 export const DEBUG_TIME: string | null = null;
 //export const DEBUG_TIME: string = "2026-02-04T18:30:00";
@@ -34,6 +36,9 @@ export interface TripEvent {
     price?: string;
   };
   image?: string;
+  status?: string;
+  endDate?: Date; // Overrides the default duration per type
+  dateLabel?: string; // Shown instead of date/time when the exact time is open
   // Surprise mode fields
   isSecret?: boolean; // If true, location details are hidden until revealed
   secretTitle?: string; // Alternative title shown before reveal
@@ -52,6 +57,7 @@ export interface TripDay {
 // Birthday date for countdown
 export const BIRTHDAY_DATE = new Date('2026-02-04T00:00:00');
 export const BIRTHDAY_DATE_27 = new Date('2027-02-04T00:00:00');
+export const HANDOVER_DATE = new Date('2027-07-01T00:00:00');
 
 // Competition dates for countdown
 export const COMPETITION_START_DATE = new Date('2026-02-06T14:00:00');
@@ -465,12 +471,79 @@ export const tripDays: TripDay[] = [
   },
 ];
 
-// ... keep all the previous definitions (DEBUG_TIME, TripEvent, TripDay, tripDays, etc.)
+// Stops until the Tesla handover. Edit dates and texts here.
+export const events2027: TripEvent[] = [
+  {
+    id: 'tesla',
+    date: new Date('2026-12-24T00:00:00'),
+    dateLabel: 'Weihnachten 2026',
+    title: 'Tesla: Halterin Anja',
+    type: 'travel',
+  },
+  {
+    id: 'modena-27',
+    date: new Date('2027-01-22T08:00:00'),
+    endDate: new Date('2027-01-24T20:00:00'),
+    dateLabel: '22. bis 24. Januar 2027',
+    title: 'Modena Winter Challenge',
+    subtitle: 'Qualifiziert. Jetzt noch gewinnen.',
+    type: 'competition',
+    location: 'Modena',
+    image: '/images/modena-italy.jpg',
+    coordinates: LOCATIONS.modena,
+  },
+  {
+    id: 'wellness-27',
+    date: new Date('2027-02-05T12:00:00'),
+    endDate: new Date('2027-02-07T18:00:00'),
+    dateLabel: '5. bis 7. Februar 2027',
+    title: 'Wellness zu zweit',
+    subtitle: 'Sauna, Dampfbad, Ruheraum und wieder von vorne. Diesmal ohne Burpees.',
+    type: 'wellness',
+    image: '/images/wellness-spa.jpg',
+    isSecret: true,
+    secretTitle: 'Geburtstagswochenende',
+    secretSubtitle: 'Halte es dir frei und leg die Badesachen bereit. Am Freitag um 12 Uhr erfährst du mehr.',
+  },
+  {
+    id: 'playlist-27',
+    date: new Date('2027-05-01T10:00:00'),
+    endDate: new Date('2027-05-02T22:00:00'),
+    dateLabel: '1. Mai 2027',
+    title: 'Die Playlist für die erste Fahrt',
+    subtitle: 'Fünf Songs von dir, fünf von mir. Überspringen ist verboten.',
+    type: 'free',
+    isSecret: true,
+    secretTitle: 'Kleiner Zwischenstopp',
+    secretSubtitle: 'Du brauchst nur Kopfhörer.',
+  },
+  {
+    id: 'key-27',
+    date: HANDOVER_DATE,
+    endDate: new Date('2027-07-31T23:00:00'),
+    dateLabel: 'Juli 2027',
+    title: 'Schlüsselübergabe',
+    subtitle: 'Diesen Monat gehört er dir. Den Tag erfährst du persönlich.',
+    type: 'travel',
+  },
+  {
+    id: 'first-trip-27',
+    date: new Date('2027-08-01T08:00:00'),
+    dateLabel: 'Nach der Übergabe',
+    title: 'Die erste grosse Fahrt',
+    subtitle: 'Pack die Sporttasche. Mehr sage ich nicht.',
+    type: 'travel',
+  },
+];
+
 
 // Helper to get all events as flat array sorted by date
 export function getAllEvents(): TripEvent[] {
-  return tripDays
-    .flatMap(day => day.events)
+  return [
+    ...tripDays.flatMap(day => day.events),
+    // The 2027 stops stay hidden until the Tesla reveal has been seen
+    ...(isTeslaRevealed() ? events2027 : []),
+  ]
     .sort((a, b) => a.date.getTime() - b.date.getTime());
 }
 
@@ -500,33 +573,33 @@ export function getDisplayEvent(event: TripEvent): TripEvent {
 // Returns all events that are in the past
 export function getPastEvents(): TripEvent[] {
   const now = getNow();
-  return getAllEvents().filter(event => event.date < now);
+  return getAllEvents().filter(event => (event.endDate ?? event.date) < now);
 }
 
 
-// Map reveal logic
-export function getRevealedLocations(): Array<{ lat: number; lng: number; name: string; type: string }> {
+// One pin per place. Only places she already knows: visited ones, plus the next stop if it is not secret.
+export interface MapPlace { name: string; lat: number; lng: number; events: TripEvent[]; state: 'past' | 'current' | 'next' }
+
+export function getMapPlaces(currentId?: string, next?: TripEvent | null): MapPlace[] {
   const now = getNow();
-  const revealed = [];
-  const seen = new Set<string>();
-
+  const places = new Map<string, MapPlace>();
   for (const event of getAllEvents()) {
-    if (!event.coordinates) continue;
-    if (event.date > now) continue;
-    if (event.isSecret && !isEventRevealed(event)) continue;
-
-    const key = `${event.coordinates.lat},${event.coordinates.lng}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
-
-    revealed.push({
-      ...event.coordinates,
-      name: event.location || event.title,
-      type: event.type,
-    });
+    const isNext = event.id === next?.id;
+    if (!event.coordinates || !isEventRevealed(event) || (event.date > now && !isNext)) continue;
+    const known = Object.values(LOCATIONS).find(l => l.lat === event.coordinates!.lat && l.lng === event.coordinates!.lng);
+    const name = known?.name ?? event.location ?? event.title;
+    const place = places.get(name) ?? { name, lat: event.coordinates.lat, lng: event.coordinates.lng, events: [], state: 'past' as const };
+    place.events.push(event);
+    if (event.id === currentId) place.state = 'current';
+    else if (isNext && place.state !== 'current') place.state = 'next';
+    places.set(name, place);
   }
+  return Array.from(places.values());
+}
 
-  return revealed;
+export function getRouteUrl(event: TripEvent): string | null {
+  const target = event.details?.address ?? event.location ?? (event.coordinates && `${event.coordinates.lat},${event.coordinates.lng}`);
+  return target ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(target)}` : null;
 }
 
 // Workout suggestion for birthday workout

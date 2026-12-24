@@ -17,7 +17,7 @@ import {
   ChevronRight,
   Clock
 } from 'lucide-react';
-import { getDisplayEvent, isEventRevealed } from '@/data/tripData';
+import { getDisplayEvent, getNow, getRouteUrl, isEventRevealed } from '@/data/tripData';
 
 const typeIcons = {
   food: Utensils,
@@ -53,7 +53,7 @@ export default function NextUp() {
   }
   const Icon = typeIcons[nextEvent.type] || Coffee ;
   const eventDate = nextEvent.date;
-  const now = new Date(); // For testing purposes
+  const now = getNow();
   const diffMs = eventDate.getTime() - now.getTime();
   const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
   const diffMins = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
@@ -106,7 +106,7 @@ export default function NextUp() {
         <div className="flex items-center gap-2 mb-4">
           <ChevronRight className="w-5 h-5 text-[#FF3B30] animate-pulse" />
           <span className="text-sm uppercase tracking-[0.3em] text-[#FF3B30] font-medium">
-            Next Up
+            Nächster Halt
           </span>
         </div>
         
@@ -134,7 +134,7 @@ export default function NextUp() {
             <div className="flex flex-wrap items-center gap-3 sm:gap-4 text-sm">
               <div className="flex items-center gap-1.5 text-muted-foreground">
                 <Clock className="w-4 h-4" />
-                <span>{formattedDate}, {formattedTime}</span>
+                <span>{nextEvent.dateLabel ?? `${formattedDate}, ${formattedTime}`}</span>
               </div>
               
               {revealed && rawEvent?.location && (
@@ -149,6 +149,11 @@ export default function NextUp() {
             <div className="mt-4 inline-block bg-[#FF3B30] text-white px-4 py-2 rounded-sm">
               <span className="font-display text-lg tracking-wide">{timeUntil}</span>
             </div>
+            {revealed && getRouteUrl(rawEvent) && (
+              <a href={getRouteUrl(rawEvent)!} target="_blank" rel="noopener noreferrer" className="mt-3 flex w-fit items-center gap-2 border border-border px-4 py-2 rounded-sm text-sm">
+                <MapPin className="w-4 h-4" /> Route öffnen
+              </a>
+            )}
           </div>
         </div>
       </div>

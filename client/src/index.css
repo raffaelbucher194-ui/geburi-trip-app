@@ -248,3 +248,20 @@
 ::-webkit-scrollbar-thumb:hover {
   background: oklch(0.628 0.258 29.234);
 }
+
+/* Map in the app's dark look */
+.leaflet-container { background: #0b0b0d; font-family: inherit; }
+.leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.88) saturate(0.6); }
+.trip-pin { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: #6b7280; border: 2px solid #fff; }
+.trip-pin::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #fff; }
+.trip-pin.current, .trip-pin.next { background: #FF3B30; }
+.trip-me { width: 18px; height: 18px; border-radius: 50%; background: #3B82F6; border: 3px solid #fff; }
+
+/* Tesla reveal */
+.tesla-reveal { background: linear-gradient(#0b0b0d, #4a0c0b 40%, #ff3b30 78%, #ffb37a); }
+.tesla-reveal svg { display: block; width: 100%; max-height: 50vh; }
+#car { animation: car-in 2.6s cubic-bezier(.15, .8, .25, 1) both; }
+#beam { animation: beam-on .3s 2.7s both; }
+@keyframes car-in { from { transform: translateX(-460px); } }
+@keyframes beam-on { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #car, #beam { animation: none; } }

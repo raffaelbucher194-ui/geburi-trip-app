@@ -106,7 +106,7 @@ export default function PastEvents() {
               </div>
               
               <div className="text-xs text-muted-foreground shrink-0">
-                {date} {time}
+                {event.dateLabel ?? `${date} ${time}`}
               </div>
               
               <CheckCircle2 className="w-4 h-4 text-emerald-500/50 shrink-0" />

@@ -1,212 +1,87 @@
-import { useEffect, useState } from "react";
-import { Marker, Popup, useMap } from "react-leaflet";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Marker, Popup } from "react-leaflet";
 import L from "leaflet";
+import { LocateFixed, MapPin } from "lucide-react";
 import { MapView } from "@/components/Map";
-import { getRevealedLocations, getAllEvents, isEventRevealed, LUGANO_REVEAL_TIME } from "@/data/tripData";
-import { Eye, Lock, MapPin } from "lucide-react";
-import { motion } from "framer-motion";
+import { getMapPlaces, type MapPlace } from "@/data/tripData";
+import { getCurrentEvent, getNextEvent } from "@/data/tripEngine";
 
-const typeColors: Record<string, string> = {
-  food: "#F59E0B",
-  workout: "#FF3B30",
-  travel: "#3B82F6",
-  wellness: "#10B981",
-  competition: "#FF3B30",
-  free: "#A855F7",
-  work: "#6B7280",
-};
+const LABEL = { past: "Besucht", current: "Jetzt hier", next: "Nächster Halt" };
+// react-leaflet ships without leaflet types in this project
+const Pin = Marker as any;
 
-function FitBounds({ locations }: { locations: any[] }) {
-  const map = useMap();
+const pinIcon = (state: string) =>
+  L.divIcon({ className: "", html: `<div class="trip-pin ${state}"></div>`, iconSize: [26, 26], iconAnchor: [13, 31], popupAnchor: [0, -30] });
+const meIcon = L.divIcon({ className: "", html: '<div class="trip-me"></div>', iconSize: [18, 18], iconAnchor: [9, 9] });
 
-  useEffect(() => {
-    if (!locations.length) return;
-    const bounds = L.latLngBounds(locations.map(l => [l.lat, l.lng]));
-    map.fitBounds(bounds, { padding: [50, 50] });
-  }, [locations]);
-
-  return null;
-}
+const load = () => getMapPlaces(getCurrentEvent()?.id, getNextEvent());
 
 export default function TripMap() {
-  const [revealedLocations, setRevealedLocations] = useState(getRevealedLocations());
-  const [isLuganoRevealed, setIsLuganoRevealed] = useState(false);
-
-  const update = () => {
-    setRevealedLocations(getRevealedLocations());
-    setIsLuganoRevealed(new Date() >= LUGANO_REVEAL_TIME);
-  };
+  const map = useRef<any>(null);
+  const [places, setPlaces] = useState<MapPlace[]>(load);
+  const [me, setMe] = useState<[number, number] | null>(null);
+  const [message, setMessage] = useState("");
 
   useEffect(() => {
-    update();
-    const interval = setInterval(update, 60000);
+    const interval = setInterval(() => setPlaces(load()), 15000);
     return () => clearInterval(interval);
   }, []);
 
-  // Get current event and unrevealed secret events
-  const currentEvent = ((): any => {
-    try {
-      const { getCurrentEvent } = require('@/data/tripEngine');
-      return getCurrentEvent();
-    } catch (e) {
-      return null;
-    }
-  })();
+  // Only refit when a place is added, so the map does not jump while she is looking around
+  const placeKey = useMemo(() => places.map(p => p.name).join(), [places]);
+  const fit = () => {
+    if (map.current && places.length)
+      map.current.fitBounds(L.latLngBounds(places.map(p => [p.lat, p.lng])), { padding: [45, 45], maxZoom: 11 });
+  };
+  useEffect(fit, [placeKey]);
 
-  const allEvents = getAllEvents();
-  const unrevealedSecrets = allEvents
-    .filter(e => e.coordinates && e.isSecret && !isEventRevealed(e))
-    // dedupe by coords
-    .reduce((acc: any[], e) => {
-      const key = `${e.coordinates!.lat}-${e.coordinates!.lng}`;
-      if (!acc.some(a => `${a.coordinates.lat}-${a.coordinates.lng}` === key)) acc.push(e);
-      return acc;
-    }, []);
-
-  // Build locations array for FitBounds (include current + secrets)
-  const fitLocations = [
-    ...revealedLocations.map(l => ({ lat: l.lat, lng: l.lng })),
-    ...(currentEvent && currentEvent.coordinates ? [{ lat: currentEvent.coordinates.lat, lng: currentEvent.coordinates.lng }] : []),
-    ...unrevealedSecrets.map(s => ({ lat: s.coordinates!.lat, lng: s.coordinates!.lng })),
-  ];
-
-  // Aggregate events by coordinate for pin rendering
-  const mapByCoord: Record<string, any> = {};
-  for (const e of getAllEvents()) {
-    if (!e.coordinates) continue;
-    const key = `${e.coordinates.lat}-${e.coordinates.lng}`;
-    if (!mapByCoord[key]) {
-      mapByCoord[key] = {
-        lat: e.coordinates.lat,
-        lng: e.coordinates.lng,
-        name: e.location || e.title,
-        types: new Set([e.type]),
-        events: [e],
-      };
-    } else {
-      mapByCoord[key].types.add(e.type);
-      mapByCoord[key].events.push(e);
-    }
-  }
-
-  const totalPins = Object.keys(mapByCoord).length;
-  const now = ((): Date => {
-    try {
-      const { getNow } = require('@/data/tripData');
-      return getNow();
-    } catch (e) {
-      return new Date();
-    }
-  })();
-
-  // pin SVG generator (backwards-compatible name)
-  const makePinIcon = (color: string, size = 28, innerText?: string) => {
-    const height = Math.round(size * 1.6);
-    const anchorY = height - Math.round(size * 0.15);
-    const inner = innerText ? `<text x="50%" y="48%" dominant-baseline="middle" text-anchor="middle" font-size="${Math.round(size/2.2)}" fill="#fff" font-family="sans-serif">${innerText}</text>` : '';
-
-    const svg = `
-      <svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${height}" viewBox="0 0 ${size} ${height}">
-        <g transform="translate(0,0)">
-          <path d="M ${size/2} ${Math.round(size*0.12)} C ${size*0.18} ${Math.round(size*0.2)} ${size*0.18} ${Math.round(size*0.6)} ${size/2} ${Math.round(size*0.9)} C ${size*0.82} ${Math.round(size*0.6)} ${size*0.82} ${Math.round(size*0.2)} ${size/2} ${Math.round(size*0.12)} Z" fill="${color}" stroke="#fff" stroke-width="1" />
-          <circle cx="${size/2}" cy="${Math.round(size*0.28)}" r="${Math.round(size*0.18)}" fill="${color}" />
-          ${inner}
-          <path d="M ${Math.round(size*0.42)} ${Math.round(size*0.95)} L ${size/2} ${height} L ${Math.round(size*0.58)} ${Math.round(size*0.95)} Z" fill="${color}" />
-        </g>
-      </svg>
-    `;
-
-    try {
-      return L.divIcon({
-        className: 'custom-pin',
-        html: svg,
-        iconSize: [size, height],
-        iconAnchor: [Math.round(size/2), anchorY],
-      });
-    } catch (err) {
-      console.error('Failed to create pin icon', err);
-      // fallback to a simple default marker
-      return L.divIcon({ className: 'default-pin' });
-    }
+  const locate = () => {
+    if (!navigator.geolocation) return setMessage("Dieser Browser kann den Standort nicht bestimmen.");
+    setMessage("Standort wird gesucht …");
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        const pos: [number, number] = [coords.latitude, coords.longitude];
+        setMe(pos);
+        setMessage("");
+        map.current?.flyTo(pos, 13);
+      },
+      error => setMessage(error.code === 1
+        ? "Der Standort ist nicht freigegeben. Du kannst ihn in den Browser-Einstellungen erlauben."
+        : "Der Standort wurde nicht gefunden. Versuch es draussen nochmals."),
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 },
+    );
   };
 
-  // keep legacy name for compatibility
-  const makeNeedleIcon = makePinIcon;
-
-  // small div icons for question mark and current
-  const questionIcon = L.divIcon({
-    className: 'custom-question-icon',
-    html: `<div style="background:#F59E0B;color:#fff;width:28px;height:28px;border-radius:9999px;display:flex;align-items:center;justify-content:center;font-weight:700">?</div>`,
-    iconSize: [28, 28],
-    iconAnchor: [14, 28],
-  });
-
-  const currentIcon = L.divIcon({
-    className: 'custom-current-icon',
-    html: `<div style="background:#FF3B30;color:#fff;width:28px;height:28px;border-radius:9999px;display:flex;align-items:center;justify-content:center;font-weight:700">•</div>`,
-    iconSize: [28, 28],
-    iconAnchor: [14, 28],
-  });
-
   return (
-    <div className="relative h-[60vh] sm:h-[72vh] rounded-sm overflow-hidden">
-      {/* Debug overlay so we can see counts without opening console */}
-      <div className="absolute top-3 right-3 z-50 bg-white/90 text-xs text-muted-foreground p-2 rounded-sm shadow-sm">
-        <div>Revealed: {revealedLocations.length}</div>
-        <div>Secrets: {unrevealedSecrets.length}</div>
-        <div>Pins total: {totalPins}</div>
-        <div>Current: {currentEvent ? currentEvent.title : '—'}</div>
+    <div>
+      {/* isolate keeps Leaflet's high z-indexes below the sticky tabs */}
+      <div className="isolate h-[52vh] rounded-sm overflow-hidden border-2 border-border">
+        <MapView onMapReady={m => { if (map.current !== m) { map.current = m; fit(); } }}>
+          {places.map(p => (
+            <Pin key={p.name} position={[p.lat, p.lng]} icon={pinIcon(p.state)} zIndexOffset={p.state === "past" ? 0 : 1000}>
+              <Popup><strong>{p.name}</strong><br />{LABEL[p.state]}</Popup>
+            </Pin>
+          ))}
+          {me && <Pin position={me} icon={meIcon} />}
+        </MapView>
       </div>
 
-      <MapView>
-        <FitBounds locations={fitLocations} />
+      <button onClick={locate} className="mt-3 min-h-12 w-full flex items-center justify-center gap-2 bg-secondary rounded-sm">
+        <LocateFixed className="w-5 h-5" /> Wo bin ich?
+      </button>
+      <p aria-live="polite" className="text-sm text-muted-foreground text-center mt-2">{message}</p>
 
-        {/* All aggregated pins (one per unique coordinate) */}
-        {Object.values(mapByCoord).map((loc: any, idx: number) => {
-          // only show if any event at this coord is current or in the past
-          const hasPastOrCurrent = loc.events.some((ev: any) => {
-            const isPastOrNow = ev.date.getTime() <= now.getTime();
-            const isCurrentHere = currentEvent && currentEvent.coordinates && currentEvent.coordinates.lat === ev.coordinates.lat && currentEvent.coordinates.lng === ev.coordinates.lng;
-            return isPastOrNow || isCurrentHere;
-          });
-
-          if (!hasPastOrCurrent) return null; // skip future-only coords
-
-          const isCurrent = loc.events.some((ev: any) => {
-            return currentEvent && currentEvent.coordinates && currentEvent.coordinates.lat === ev.coordinates.lat && currentEvent.coordinates.lng === ev.coordinates.lng;
-          });
-
-          const secretEvent = loc.events.find((ev: any) => ev.isSecret && !isEventRevealed(ev));
-          const isSecretUnrevealed = !!secretEvent;
-
-          // Past pins share one neutral color
-          const pastColor = '#374151'; // gray-700
-          const pastNeedle = makeNeedleIcon(pastColor, 26);
-          const currentNeedle = makeNeedleIcon('#FF3B30', 40, isSecretUnrevealed ? '?' : undefined);
-          const secretNeedle = makeNeedleIcon('#F59E0B', 30, '?');
-
-          const icon = isCurrent ? currentNeedle : (isSecretUnrevealed ? secretNeedle : pastNeedle);
-
-          return (
-            <Marker
-              key={`pin-${idx}-${loc.lat}-${loc.lng}`}
-              position={[loc.lat, loc.lng]}
-              icon={icon}
-              opacity={isSecretUnrevealed ? 0.9 : 1}
-              zIndexOffset={isCurrent ? 1000 : 0}
-            >
-              <Popup>
-                <div className="space-y-1">
-                  <strong>{isSecretUnrevealed ? 'Geheim' : loc.name}</strong>
-                  <div className="text-xs text-muted-foreground">
-                    {isSecretUnrevealed ? `Wird enthüllt am: ${new Date(secretEvent.revealAt || secretEvent.date).toLocaleString('de-CH')}` : `${Array.from(loc.types).join(', ')}`}
-                  </div>
-                </div>
-              </Popup>
-            </Marker>
-          );
-        })}
-      </MapView>
+      <ul className="mt-3 space-y-2">
+        {places.map(p => (
+          <li key={p.name}>
+            <button onClick={() => map.current?.flyTo([p.lat, p.lng], 12)} className="w-full min-h-12 flex items-center gap-3 px-3 py-2 bg-secondary/40 rounded-sm text-left">
+              <MapPin className={`w-5 h-5 shrink-0 ${p.state === "past" ? "text-muted-foreground" : "text-[#FF3B30]"}`} />
+              <span className="flex-1">{p.name}</span>
+              <span className="text-sm text-muted-foreground">{LABEL[p.state]}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
