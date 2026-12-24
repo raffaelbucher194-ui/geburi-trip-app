@@ -1,12 +1,18 @@
 /**
  * State of the Christmas surprise.
- * Add ?vorschau to the URL to test it before the unlock date. Preview stores nothing.
+ * Add ?vorschau to the URL to test every stop with the time-travel bar. Preview stores nothing.
  */
 export const TESLA_UNLOCK = new Date('2026-12-25T00:00:00');
 
 const KEY = 'tesla-reveal';
 const NAME_KEY = 'tesla-name';
-export const isPreview = new URLSearchParams(window.location.search).has('vorschau');
+const params = new URLSearchParams(window.location.search);
+export const isPreview = params.has('vorschau');
+
+// Preview clock: ?vorschau=2027-02-05T12:00 starts at that moment and keeps ticking
+const previewStart = new Date(params.get('vorschau') || '2026-12-25T09:00');
+const offset = isPreview && !isNaN(previewStart.getTime()) ? previewStart.getTime() - Date.now() : 0;
+export const now = () => new Date(Date.now() + offset);
 let revealed = false;
 
 function read(key: string): string {
@@ -19,11 +25,11 @@ function write(key: string, value: string) {
 }
 
 // The home-screen app on iPhone has its own storage. ?gesehen carries the state over when she installs it.
-if (new URLSearchParams(window.location.search).has('gesehen')) write(KEY, '1');
-revealed = read(KEY) === '1';
-if (revealed) window.history.replaceState(null, '', '/?gesehen');
+if (params.has('gesehen')) write(KEY, '1');
+revealed = isPreview ? now() >= new Date('2026-12-26T00:00:00') : read(KEY) === '1';
+if (revealed && !isPreview) window.history.replaceState(null, '', '/?gesehen');
 
-export const isTeslaUnlocked = () => isPreview || new Date() >= TESLA_UNLOCK;
+export const isTeslaUnlocked = () => now() >= TESLA_UNLOCK;
 export const isTeslaRevealed = () => revealed;
 export function markTeslaRevealed() {
   revealed = true;

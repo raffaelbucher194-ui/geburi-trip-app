@@ -8,6 +8,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   BIRTHDAY_DATE,
   BIRTHDAY_DATE_27,
+  getNow,
   HANDOVER_DATE,
   MODENA_27_DATE,
   NEW_YEAR_DATE,
@@ -56,7 +57,7 @@ interface TimeLeft {
 }
 
 function calculateTimeLeft(targetDate: Date): TimeLeft {
-  const now = new Date();
+  const now = getNow();
   const diff = targetDate.getTime() - now.getTime();
   if (diff <= 0) return { days: 0, hours: 0, minutes: 0, seconds: 0, total: 0 };
 
@@ -158,7 +159,7 @@ export default function Countdown() {
 
   useEffect(() => {
     setIsClient(true);
-    const now = new Date();
+    const now = getNow();
     // On Christmas, New Year's Day and her birthday the greeting stays up all day
     const greeting = EVENTS.find(e => ['christmas', 'new_year', 'next_birthday'].includes(e.id) && e.targetDate <= now && now.toDateString() === e.targetDate.toDateString());
     const next = greeting ?? EVENTS.find(e => e.targetDate > now) ?? EVENTS[EVENTS.length - 1];
@@ -197,7 +198,7 @@ export default function Countdown() {
 
   const showDays = timeLeft.days > 0;
   // Her 30th stays visible while an earlier countdown is running
-  const daysToBirthday = Math.ceil((BIRTHDAY_DATE_27.getTime() - Date.now()) / 86400000);
+  const daysToBirthday = Math.ceil((BIRTHDAY_DATE_27.getTime() - getNow().getTime()) / 86400000);
   const showBirthday = ['christmas', 'new_year', 'modena_27'].includes(activeEvent.id);
 
   return (

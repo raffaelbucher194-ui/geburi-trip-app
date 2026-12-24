@@ -12,9 +12,10 @@ import CurrentEvent from '@/components/CurrentEvent';
 import PastEvents from '@/components/PastEvents';
 import NextUp from '@/components/NextUp';
 import TripMap from '@/components/TripMap';
+import PreviewBar from '@/components/PreviewBar';
 import AppExtras from '@/components/AppExtras';
 import TeslaEvent, { CarName, ChristmasTeaser, TeslaReveal } from '@/components/TeslaEvent';
-import { isTeslaRevealed, isTeslaUnlocked } from '@/data/tesla';
+import { isPreview, isTeslaRevealed, isTeslaUnlocked } from '@/data/tesla';
 import { Dumbbell, Map, History, Sparkles } from 'lucide-react';
 import { getPastEvents } from '@/data/tripData';
 import { getEventProgress, getCurrentEvent } from '@/data/tripEngine';
@@ -224,6 +225,7 @@ export default function Home() {
           </p>
         </div>
       </footer>
+      {isPreview && <PreviewBar />}
     </div>
   );
 }

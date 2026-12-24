@@ -15,12 +15,17 @@ const QUESTIONS: { q: string; options: [string, string][] }[] = [
     ['Du', 'Netter Versuch. Das bist du. Ein Punkt für dich.'],
     ['Beide gleich', 'Das Fahrtenbuch sieht das anders. Ein Punkt für dich.'],
   ] },
+  { q: 'Wie viele Kilometer hat dein jetziges Auto schon hinter sich?', options: [
+    ['Unter 100\'000', 'Das ist lange her. Es sind über 200\'000. Ein Punkt für dich.'],
+    ['Etwa 150\'000', 'Da war es noch jung. Es sind über 200\'000. Ein Punkt für dich.'],
+    ['Über 200\'000', 'Richtig. Und wie lange überlegst du schon, ein neues zu kaufen? Eben. Ein Punkt für dich.'],
+  ] },
   { q: 'Wie feiern wir deinen Geburtstag?', options: [
     ['Gemütlich mit Kuchen', 'Schön wärs. Seit drei Jahren gibt es Burpees in Modena. Ein Punkt für dich.'],
     ['Mit einem ruhigen Abendessen', 'Ruhig? Seit drei Jahren feiern wir am Wettkampf in Modena. Ein Punkt für dich.'],
     ['Mit einem Wettkampf in Modena', 'Richtig. Wer so feiert, hat sich etwas verdient. Ein Punkt für dich.'],
   ] },
-  { q: 'Unser erster Wettkampf, der Austrian Throwdown. Wer hat am meisten gelitten?', options: [
+  { q: 'Unser allererster Austrian Throwdown. Wer hat am meisten gelitten?', options: [
     ['Ich, Anja', 'Lieb von dir, aber falsch. Das war ich, und zwar mit Abstand. Ein Punkt für dich.'],
     ['Du', 'Leider richtig. Fürs Leiden gibt es keinen Punkt. Der geht an dich.'],
     ['Beide gleich', 'Nein. Du hast gekämpft, ich habe gelitten. Ein Punkt für dich.'],
@@ -80,7 +85,8 @@ export function TeslaReveal({ onClose }: { onClose: () => void }) {
       <div className="max-w-xl mx-auto px-5 py-10 space-y-4 text-lg">
         <h2 className="font-display text-4xl leading-none">Wir kaufen ihn. Und er gehört dir.</h2>
         <p>Der Tesla Model 3 ist mein Weihnachtsgeschenk an dich. Im Juli 2027 bekommst du den Schlüssel.</p>
-        <p>Verdient hast du ihn dir längst. Du brauchst ihn für den Arbeitsweg. Du feierst deinen Geburtstag an einem Wettkampf in Modena. Und beim Austrian Throwdown hast du mich trotz allem wieder mit nach Hause genommen.</p>
+        <p>Verdient hast du ihn dir längst. Dein Auto hat über 200'000 Kilometer hinter sich, und du überlegst schon lange, ein neues zu kaufen. Das Überlegen hat jetzt ein Ende.</p>
+        <p>Du feierst deinen Geburtstag an einem Wettkampf in Modena. Und nach unserem allerersten Austrian Throwdown hast du mich trotz allem wieder mit nach Hause genommen.</p>
         <p>Nach Mailand mussten wir immer das Auto von deinem Vater nehmen. Ab nächstem Sommer fahren wir mit deinem. Die Musik bestimmst sowieso du, und zu jedem neuen Trip kommt ein neuer Song dazu.</p>
         <p>Frohe Weihnachten, Anja. Ich liebe dich.</p>
         <p className="text-muted-foreground">Bis zur Übergabe gibt es Zwischenstopps. Du kennst das Spiel: Du siehst immer nur den nächsten.</p>
@@ -111,7 +117,7 @@ function Check({ onFinish }: { onFinish: () => void }) {
             <h2 className="font-display text-5xl leading-none">Auswertung abgeschlossen</h2>
             <p className="text-lg text-foreground/80">Der Entscheid ist eindeutig.</p>
             <dl className="grid grid-cols-2 text-center">
-              <div><dd className="font-display text-8xl leading-none text-[#FF3B30]">5</dd><dt className="text-lg mt-2">Anja</dt></div>
+              <div><dd className="font-display text-8xl leading-none text-[#FF3B30]">6</dd><dt className="text-lg mt-2">Anja</dt></div>
               <div><dd className="font-display text-8xl leading-none text-muted-foreground">0</dd><dt className="text-lg mt-2">Ich</dt></div>
             </dl>
             <button className={`${primary} mt-auto`} onClick={onFinish}>Entscheid anzeigen</button>
@@ -153,7 +159,7 @@ export default function TeslaEvent({ onDone }: { onDone: () => void }) {
           <div className="p-3 bg-[#FF3B30]/20 rounded-sm"><Car className="w-8 h-8 text-[#FF3B30]" /></div>
           <div>
             <h3 className="font-display text-3xl leading-none mb-2">Kaufen wir den Tesla?</h3>
-            <p className="text-foreground/70">Vor dem nächsten Trip müssen wir das klären. Sechs kurze Fragen, dann steht der Entscheid fest.</p>
+            <p className="text-foreground/70">Vor dem nächsten Trip müssen wir das klären. Sieben kurze Fragen, dann steht der Entscheid fest.</p>
           </div>
         </div>
         <button className={primary} onClick={() => setPhase('check')}>Fragen starten</button>

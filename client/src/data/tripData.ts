@@ -7,7 +7,7 @@
  */
 
 
-import { isTeslaRevealed } from './tesla';
+import { isTeslaRevealed, now } from './tesla';
 
 // 🧪 DEBUG MODE (set to null for real time)
 export const DEBUG_TIME: string | null = null;
@@ -15,7 +15,7 @@ export const DEBUG_TIME: string | null = null;
 // example: "2026-02-01T13S:05:00"
 
 export function getNow(): Date {
-  return DEBUG_TIME ? new Date(DEBUG_TIME) : new Date();
+  return DEBUG_TIME ? new Date(DEBUG_TIME) : now();
 }
 
 
