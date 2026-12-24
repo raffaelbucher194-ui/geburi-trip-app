@@ -12,7 +12,8 @@ import CurrentEvent from '@/components/CurrentEvent';
 import PastEvents from '@/components/PastEvents';
 import NextUp from '@/components/NextUp';
 import TripMap from '@/components/TripMap';
-import TeslaEvent, { CarName, TeslaReveal } from '@/components/TeslaEvent';
+import AppExtras from '@/components/AppExtras';
+import TeslaEvent, { CarName, ChristmasTeaser, TeslaReveal } from '@/components/TeslaEvent';
 import { isTeslaRevealed, isTeslaUnlocked } from '@/data/tesla';
 import { Dumbbell, Map, History, Sparkles } from 'lucide-react';
 import { getPastEvents } from '@/data/tripData';
@@ -155,8 +156,9 @@ export default function Home() {
             >
               {showTesla ? (
                 <TeslaEvent onDone={() => setTick(t => t + 1)} />
-              ) : showCurrent ? <CurrentEvent /> : <NextUp />}
+              ) : !revealed ? <ChristmasTeaser /> : showCurrent ? <CurrentEvent /> : <NextUp />}
               {revealed && <CarName onReplay={() => setReplay(true)} />}
+              {revealed && <AppExtras />}
               {replay && <TeslaReveal onClose={() => setReplay(false)} />}
               
               {/* Hint text */}
@@ -201,7 +203,7 @@ export default function Home() {
                   ERLEBTES
                 </h2>
                 <p className="text-sm text-muted-foreground">
-                  Was du schon alles gemacht hast
+                  Eure Trips zum Zurückschauen
                 </p>
               </div>
               

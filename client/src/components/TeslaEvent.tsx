@@ -4,7 +4,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import confetti from 'canvas-confetti';
-import { Car, ChevronRight, RotateCcw } from 'lucide-react';
+import { Car, ChevronRight, Gift, Lock, RotateCcw } from 'lucide-react';
 import { getCarName, markTeslaRevealed, setCarName } from '@/data/tesla';
 import carSvg from '@/assets/reveal.svg?raw';
 
@@ -170,6 +170,21 @@ export function CarName({ onReplay }: { onReplay: () => void }) {
       <button onClick={onReplay} className="mt-3 min-h-11 inline-flex items-center gap-2 text-sm text-muted-foreground">
         <RotateCcw className="w-4 h-4" /> Enthüllung nochmals ansehen
       </button>
+    </div>
+  );
+}
+
+export function ChristmasTeaser() {
+  return (
+    <div className="chalk-board rounded-sm p-5 sm:p-8 glow-red">
+      <div className="flex items-center gap-2 mb-4 text-amber-400 font-medium"><Lock className="w-4 h-4" /> Noch geheim</div>
+      <div className="flex items-start gap-4">
+        <div className="p-3 bg-[#FF3B30]/20 rounded-sm"><Gift className="w-8 h-8 text-[#FF3B30]" /></div>
+        <div>
+          <h3 className="font-display text-3xl leading-none mb-2">Dein Geschenk wartet</h3>
+          <p className="text-foreground/70">Öffnet sich am 25. Dezember. Bis dahin hilft auch Schütteln nicht.</p>
+        </div>
+      </div>
     </div>
   );
 }

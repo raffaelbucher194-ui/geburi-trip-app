@@ -19,6 +19,7 @@ import {
   COMPETITION_WOD4_DATE,
   COMPETITION_FINAL_DATE
 } from '@/data/tripData';
+import { TESLA_UNLOCK } from '@/data/tesla';
 
 interface CountdownEvent {
   id: string;
@@ -37,7 +38,8 @@ const EVENTS: CountdownEvent[] = [
   { id: 'wod2', name: 'WOD 2', description: 'Countdown zum zweiten Workout', targetDate: COMPETITION_WOD2_DATE, nextEvent: 'wod3', color: '#F59E0B', emoji: '🔥' },
   { id: 'wod3', name: 'WOD 3', description: 'Countdown zum dritten Workout', targetDate: COMPETITION_WOD3_DATE, nextEvent: 'wod4', color: '#8B5CF6', emoji: '⚡' },
   { id: 'wod4', name: 'WOD 4', description: 'Countdown zum vierten Workout', targetDate: COMPETITION_WOD4_DATE, nextEvent: 'final', color: '#EC4899', emoji: '🏋️' },
-  { id: 'final', name: 'Finale', description: 'Countdown zum großen Finale', targetDate: COMPETITION_FINAL_DATE, nextEvent: 'new_year', color: '#EF4444', emoji: '🏆' },
+  { id: 'final', name: 'Finale', description: 'Countdown zum großen Finale', targetDate: COMPETITION_FINAL_DATE, nextEvent: 'christmas', color: '#EF4444', emoji: '🏆' },
+  { id: 'christmas', name: 'Weihnachtsüberraschung', description: 'Countdown zur Bescherung', targetDate: TESLA_UNLOCK, nextEvent: 'new_year', color: '#FF3B30', emoji: '🎁' },
   { id: 'new_year', name: 'Neujahr 2027', description: 'Countdown zum neuen Jahr', targetDate: NEW_YEAR_DATE, nextEvent: 'modena_27', color: '#F59E0B', emoji: '🎆' },
   { id: 'modena_27', name: 'Modena', description: 'Countdown zur Winter Challenge', targetDate: MODENA_27_DATE, nextEvent: 'next_birthday', color: '#3B82F6', emoji: '🏆' },
   { id: 'next_birthday', name: '30. Geburtstag', description: 'Countdown zum Dreissigsten', targetDate: BIRTHDAY_DATE_27, nextEvent: 'wellness_27', color: '#FF3B30', emoji: '🎉' },
@@ -139,6 +141,7 @@ function getEventMessages(eventId: string) {
     wod4: { title: "WOD 4 STARTET!", message: "Fast geschafft! Letzter Push vor dem Finale! 🏋️" },
     final: { title: "FINALE STARTET!", message: "Das große Finale! Alles geben, nichts bereuen! 🏆" },
     next_birthday: { title: "ALLES GUTE ZUM GEBURTSTAG!", message: "Herzlichen Glückwunsch zum 30. Geburtstag, Anja!" },
+    christmas: { title: "FROHE WEIHNACHTEN, ANJA!", message: "Deine Überraschung ist da. Schau unten nach." },
     new_year: { title: "FROHES NEUES JAHR!", message: "Auf unser 2027!" },
     modena_27: { title: "MODENA BEGINNT!", message: "Viel Erfolg euch beiden. Gebt alles!" },
     wellness_27: { title: "WOCHENENDE!", message: "Schau unten nach, wohin es geht." },
@@ -156,8 +159,8 @@ export default function Countdown() {
   useEffect(() => {
     setIsClient(true);
     const now = new Date();
-    // On New Year's Day and her birthday the greeting stays up all day
-    const greeting = EVENTS.find(e => ['new_year', 'next_birthday'].includes(e.id) && e.targetDate <= now && now.toDateString() === e.targetDate.toDateString());
+    // On Christmas, New Year's Day and her birthday the greeting stays up all day
+    const greeting = EVENTS.find(e => ['christmas', 'new_year', 'next_birthday'].includes(e.id) && e.targetDate <= now && now.toDateString() === e.targetDate.toDateString());
     const next = greeting ?? EVENTS.find(e => e.targetDate > now) ?? EVENTS[EVENTS.length - 1];
     setActiveEvent(next);
     setTimeLeft(calculateTimeLeft(next.targetDate));
@@ -195,7 +198,7 @@ export default function Countdown() {
   const showDays = timeLeft.days > 0;
   // Her 30th stays visible while an earlier countdown is running
   const daysToBirthday = Math.ceil((BIRTHDAY_DATE_27.getTime() - Date.now()) / 86400000);
-  const showBirthday = ['new_year', 'modena_27'].includes(activeEvent.id);
+  const showBirthday = ['christmas', 'new_year', 'modena_27'].includes(activeEvent.id);
 
   return (
     <div className="flex flex-col items-center">

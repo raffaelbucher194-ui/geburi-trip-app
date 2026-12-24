@@ -1,126 +1,53 @@
 /**
- * DESIGN: Industrial Athlete - Past Events Component
- * Shows a compact list of events that have already happened
+ * Past stops: this year's stops as a short list, the 2026 trip as one compact archive card.
  */
+import { CheckCircle2, ChevronDown } from 'lucide-react';
+import { events2027, getDisplayEvent, getPastEvents, type TripEvent } from '@/data/tripData';
 
-import { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
-import { 
-  Utensils, 
-  Dumbbell, 
-  Car, 
-  Sparkles, 
-  Trophy, 
-  Coffee,
-  Briefcase,
-  CheckCircle2,
-  ChevronDown,
-  ChevronUp
-} from 'lucide-react';
-import { getPastEvents, getDisplayEvent, type TripEvent } from '@/data/tripData';
+const is2027 = (event: TripEvent) => events2027.some(e => e.id === event.id);
+const day = (event: TripEvent) => event.dateLabel ?? event.date.toLocaleDateString('de-CH', { weekday: 'short', day: 'numeric', month: 'numeric' });
 
-const typeIcons = {
-  food: Utensils,
-  workout: Dumbbell,
-  travel: Car,
-  wellness: Sparkles,
-  competition: Trophy,
-  free: Coffee,
-  work: Briefcase,
-};
+function List({ events }: { events: TripEvent[] }) {
+  return (
+    <ul className="divide-y divide-border">
+      {events.map(event => (
+        <li key={event.id} className="py-3 flex flex-wrap justify-between gap-x-4">
+          <span>{event.title}</span>
+          <span className="text-sm text-muted-foreground">{day(event)}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export default function PastEvents() {
-  const [pastEvents, setPastEvents] = useState<TripEvent[]>([]);
-  const [isExpanded, setIsExpanded] = useState(false);
-  
-  // Update past events every minute
-  useEffect(() => {
-    const updateEvents = () => {
-      const events = getPastEvents().map(e => getDisplayEvent(e));
-      setPastEvents(events);
-    };
-    
-    updateEvents();
-    const interval = setInterval(updateEvents, 60000);
-    return () => clearInterval(interval);
-  }, []);
-  
-  if (pastEvents.length === 0) {
-    return null;
-  }
-  
-  const displayedEvents = isExpanded ? pastEvents : pastEvents.slice(-3);
-  
+  const past = getPastEvents().map(getDisplayEvent);
+  const recent = past.filter(is2027).reverse();
+  // Workdays, packing, drives and everyday meals are not worth remembering
+  const archive = past.filter(e => !is2027(e) && !['work', 'free', 'travel'].includes(e.type)
+    && !['Mittagessen', 'Abendessen & Chill', 'Warm Up für WOD 0'].includes(e.title));
+
   return (
-    <div className="chalk-board rounded-sm p-4 sm:p-6">
-      {/* Header */}
-      <button
-        onClick={() => setIsExpanded(!isExpanded)}
-        className="w-full flex items-center justify-between mb-4 group"
-      >
-        <div className="flex items-center gap-2">
-          <CheckCircle2 className="w-5 h-5 text-emerald-500" />
-          <h3 className="font-display text-lg tracking-wide text-foreground">
-            ERLEDIGT ({pastEvents.length})
-          </h3>
+    <div className="space-y-6">
+      {recent.length > 0 && (
+        <div className="chalk-board rounded-sm p-5">
+          <h3 className="font-display text-2xl flex items-center gap-2 mb-1"><CheckCircle2 className="w-5 h-5 text-emerald-500" /> Bis zum Tesla</h3>
+          <List events={recent} />
         </div>
-        
-        <div className="flex items-center gap-1 text-muted-foreground group-hover:text-foreground transition-colors">
-          <span className="text-xs">{isExpanded ? 'Weniger' : 'Mehr'}</span>
-          {isExpanded ? (
-            <ChevronUp className="w-4 h-4" />
-          ) : (
-            <ChevronDown className="w-4 h-4" />
-          )}
-        </div>
-      </button>
-      
-      {/* Events list */}
-      <div className="space-y-2">
-        {displayedEvents.map((event, index) => {
-          const Icon = typeIcons[event.type] || Coffee;
-          const time = event.date.toLocaleTimeString('de-CH', {
-            hour: '2-digit',
-            minute: '2-digit',
-          });
-          const date = event.date.toLocaleDateString('de-CH', {
-            weekday: 'short',
-            day: '2-digit',
-            month: '2-digit',
-          });
-          
-          return (
-            <motion.div
-              key={event.id}
-              initial={{ opacity: 0, x: -10 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: index * 0.05 }}
-              className="flex items-center gap-3 py-2 px-3 bg-secondary/30 rounded-sm opacity-60 hover:opacity-80 transition-opacity"
-            >
-              <Icon className="w-4 h-4 text-muted-foreground shrink-0" />
-              
-              <div className="flex-1 min-w-0">
-                <span className="text-sm text-foreground/80 truncate block">
-                  {event.title}
-                </span>
-              </div>
-              
-              <div className="text-xs text-muted-foreground shrink-0">
-                {event.dateLabel ?? `${date} ${time}`}
-              </div>
-              
-              <CheckCircle2 className="w-4 h-4 text-emerald-500/50 shrink-0" />
-            </motion.div>
-          );
-        })}
-      </div>
-      
-      {/* Show more hint */}
-      {!isExpanded && pastEvents.length > 3 && (
-        <p className="text-xs text-muted-foreground text-center mt-3">
-          + {pastEvents.length - 3} weitere Events
-        </p>
       )}
+      <details className="group chalk-board rounded-sm overflow-hidden">
+        <summary className="relative z-10 list-none [&::-webkit-details-marker]:hidden cursor-pointer">
+          <div className="h-44 bg-cover bg-center" style={{ backgroundImage: 'url(/images/lugano-lake.jpg)' }} />
+          <div className="p-5 flex items-center justify-between gap-4">
+            <div>
+              <h3 className="font-display text-3xl leading-none">Geburtstagstrip 2026</h3>
+              <p className="text-muted-foreground mt-1">Solothurn, Tessin, Modena</p>
+            </div>
+            <ChevronDown className="w-6 h-6 shrink-0 transition-transform group-open:rotate-180" />
+          </div>
+        </summary>
+        <div className="px-5 pb-3"><List events={archive} /></div>
+      </details>
     </div>
   );
 }

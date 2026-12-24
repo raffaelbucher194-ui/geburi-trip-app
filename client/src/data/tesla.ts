@@ -18,10 +18,17 @@ function write(key: string, value: string) {
   try { localStorage.setItem(key, value); } catch { /* private mode: keep in memory only */ }
 }
 
+// The home-screen app on iPhone has its own storage. ?gesehen carries the state over when she installs it.
+if (new URLSearchParams(window.location.search).has('gesehen')) write(KEY, '1');
 revealed = read(KEY) === '1';
+if (revealed) window.history.replaceState(null, '', '/?gesehen');
 
 export const isTeslaUnlocked = () => isPreview || new Date() >= TESLA_UNLOCK;
 export const isTeslaRevealed = () => revealed;
-export function markTeslaRevealed() { revealed = true; write(KEY, '1'); }
+export function markTeslaRevealed() {
+  revealed = true;
+  write(KEY, '1');
+  if (!isPreview) window.history.replaceState(null, '', '/?gesehen');
+}
 export const getCarName = () => read(NAME_KEY);
 export const setCarName = (name: string) => write(NAME_KEY, name);

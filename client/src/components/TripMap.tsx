@@ -6,7 +6,7 @@ import { MapView } from "@/components/Map";
 import { getMapPlaces, type MapPlace } from "@/data/tripData";
 import { getCurrentEvent, getNextEvent } from "@/data/tripEngine";
 
-const LABEL = { past: "Besucht", current: "Jetzt hier", next: "Nächster Halt" };
+const LABEL = { past: "2026", current: "Jetzt hier", next: "Nächster Halt" };
 // react-leaflet ships without leaflet types in this project
 const Pin = Marker as any;
 
