@@ -25,7 +25,7 @@ const QUESTIONS: { q: string; options: [string, string][] }[] = [
     ['Mit einem ruhigen Abendessen', 'Ruhig? Seit drei Jahren feiern wir am Wettkampf in Modena. Ein Punkt für dich.'],
     ['Mit einem Wettkampf in Modena', 'Richtig. Wer so feiert, hat sich etwas verdient. Ein Punkt für dich.'],
   ] },
-  { q: 'Unser allererster Austrian Throwdown. Wer hat am meisten gelitten?', options: [
+  { q: 'Unser erster Austrian Throwdown. Wer hat am meisten gelitten?', options: [
     ['Ich, Anja', 'Lieb von dir, aber falsch. Das war ich, und zwar mit Abstand. Ein Punkt für dich.'],
     ['Du', 'Leider richtig. Fürs Leiden gibt es keinen Punkt. Der geht an dich.'],
     ['Beide gleich', 'Nein. Du hast gekämpft, ich habe gelitten. Ein Punkt für dich.'],
@@ -86,7 +86,7 @@ export function TeslaReveal({ onClose }: { onClose: () => void }) {
         <h2 className="font-display text-4xl leading-none">Wir kaufen ihn. Und er gehört dir.</h2>
         <p>Der Tesla Model 3 ist mein Weihnachtsgeschenk an dich. Im Juli 2027 bekommst du den Schlüssel.</p>
         <p>Verdient hast du ihn dir längst. Dein Auto hat über 200'000 Kilometer hinter sich, und du überlegst schon lange, ein neues zu kaufen. Das Überlegen hat jetzt ein Ende.</p>
-        <p>Du feierst deinen Geburtstag an einem Wettkampf in Modena. Und nach unserem allerersten Austrian Throwdown hast du mich trotz allem wieder mit nach Hause genommen.</p>
+        <p>Du feierst deinen Geburtstag an einem Wettkampf in Modena. Und nach unserem ersten Austrian Throwdown hast du mich trotz allem wieder mit nach Hause genommen.</p>
         <p>Nach Mailand mussten wir immer das Auto von deinem Vater nehmen. Ab nächstem Sommer fahren wir mit deinem. Die Musik bestimmst sowieso du, und zu jedem neuen Trip kommt ein neuer Song dazu.</p>
         <p>Frohe Weihnachten, Anja. Ich liebe dich.</p>
         <p className="text-muted-foreground">Bis zur Übergabe gibt es Zwischenstopps. Du kennst das Spiel: Du siehst immer nur den nächsten.</p>
