@@ -57,6 +57,9 @@ export interface TripDay {
 // Birthday date for countdown
 export const BIRTHDAY_DATE = new Date('2026-02-04T00:00:00');
 export const BIRTHDAY_DATE_27 = new Date('2027-02-04T00:00:00');
+export const NEW_YEAR_DATE = new Date('2027-01-01T00:00:00');
+export const MODENA_27_DATE = new Date('2027-01-22T08:00:00');
+export const WELLNESS_27_DATE = new Date('2027-02-05T12:00:00');
 export const HANDOVER_DATE = new Date('2027-07-01T00:00:00');
 
 // Competition dates for countdown
@@ -77,6 +80,7 @@ export const LOCATIONS = {
   bern: { lat: 46.9480, lng: 7.4474, name: 'Bern' },
   cademario: { lat: 46.0489, lng: 8.9183, name: 'Cademario' },
   lugano: { lat: 46.0037, lng: 8.9511, name: 'Lugano' },
+  hohenems: { lat: 47.3650, lng: 9.6880, name: 'Hohenems' },
   modena: { lat: 44.6471, lng: 10.9252, name: 'Modena' },
 };
 
@@ -481,8 +485,17 @@ export const events2027: TripEvent[] = [
     type: 'travel',
   },
   {
+    id: 'new-year-27',
+    date: NEW_YEAR_DATE,
+    endDate: new Date('2027-01-01T23:59:00'),
+    dateLabel: '1. Januar 2027',
+    title: 'Frohes neues Jahr!',
+    subtitle: 'Dein Dreissigster, dein Tesla und viele Kilometer. Auf unser 2027.',
+    type: 'free',
+  },
+  {
     id: 'modena-27',
-    date: new Date('2027-01-22T08:00:00'),
+    date: MODENA_27_DATE,
     endDate: new Date('2027-01-24T20:00:00'),
     dateLabel: '22. bis 24. Januar 2027',
     title: 'Modena Winter Challenge',
@@ -494,16 +507,42 @@ export const events2027: TripEvent[] = [
   },
   {
     id: 'wellness-27',
-    date: new Date('2027-02-05T12:00:00'),
-    endDate: new Date('2027-02-07T18:00:00'),
+    date: WELLNESS_27_DATE,
+    endDate: new Date('2027-02-06T07:30:00'),
     dateLabel: '5. bis 7. Februar 2027',
     title: 'Wellness zu zweit',
-    subtitle: 'Sauna, Dampfbad, Ruheraum und wieder von vorne. Diesmal ohne Burpees.',
+    subtitle: 'Sauna, Dampfbad, Ruheraum und wieder von vorne. Fast ohne Burpees.',
     type: 'wellness',
     image: '/images/wellness-spa.jpg',
     isSecret: true,
     secretTitle: 'Geburtstagswochenende',
-    secretSubtitle: 'Halte es dir frei und leg die Badesachen bereit. Am Freitag um 12 Uhr erfährst du mehr.',
+    secretSubtitle: 'Halte es dir frei. Pack Badesachen, Sportschuhe und deinen Ausweis ein. Am Freitag um 12 Uhr erfährst du mehr.',
+  },
+  {
+    id: 'dropin-27',
+    date: new Date('2027-02-06T07:30:00'),
+    endDate: new Date('2027-02-06T12:00:00'),
+    dateLabel: 'Samstagmorgen, 6. Februar 2027',
+    title: 'Drop-in zu zweit',
+    subtitle: 'Du hast doch nicht geglaubt, dass wir ein Wochenende ohne Workout machen.',
+    type: 'workout',
+    location: 'Ländle CrossFit, Hohenems',
+    details: { address: 'Schwefelbadstrasse 2, 6845 Hohenems, Österreich' },
+    image: '/images/hero-crossfit.jpg',
+    isSecret: true,
+    secretTitle: 'Dafür sind die Sportschuhe',
+    secretSubtitle: 'Stell dir für Samstag einen Wecker.',
+    coordinates: LOCATIONS.hohenems,
+  },
+  {
+    id: 'sauna-27',
+    date: new Date('2027-02-06T12:00:00'),
+    endDate: new Date('2027-02-07T18:00:00'),
+    dateLabel: 'Bis Sonntag, 7. Februar 2027',
+    title: 'Zurück in die Sauna',
+    subtitle: 'Workout erledigt. Ab jetzt wird nur noch geschwitzt, ohne etwas zu tun.',
+    type: 'wellness',
+    image: '/images/wellness-spa.jpg',
   },
   {
     id: 'playlist-27',
